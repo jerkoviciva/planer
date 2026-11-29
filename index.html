@@ -558,6 +558,7 @@ const EVENT_CATS = [
   { id: 'trening',   name: 'Trening',  color: '#12805c' },
   { id: 'rodjendan', name: 'Rođendan', color: '#FF6500' },
   { id: 'projekti',  name: 'Projekti', color: '#8A3FFC' },
+  { id: 'putovanje', name: 'Putovanje', color: '#0FA3B1' },
   { id: 'osobno',    name: 'Osobno',   color: '#E2457A' },
   { id: 'ostalo',    name: 'Ostalo',   color: '#8A8790' },
 ];
@@ -654,6 +655,7 @@ function niceDate(s) {
   if (s === addDays(t, -1)) return `Jučer, ${shortDate(s)}`;
   return fullDate(s);
 }
+function daysBetween(a, b) { return Math.round((parseYmd(b) - parseYmd(a)) / 86400000); }
 function daysUntil(s) { return Math.round((parseYmd(s) - parseYmd(todayStr())) / 86400000); }
 function countdown(s) {
   const n = daysUntil(s);
@@ -677,6 +679,7 @@ const isRec = e => e.repeat === 'weekly' || e.repeat === 'yearly';
 function occursOn(e, s) {
   if (e.repeat === 'weekly') return s >= e.date && (e.days || []).includes(wdIdx(s));
   if (e.repeat === 'yearly') return s.slice(5) === e.date.slice(5);
+  if (isSpan(e)) return s >= e.date && s <= e.endDate;
   return e.date === s;
 }
 const isDone = (e, d) => isRec(e) ? (e.doneDates || []).includes(d) : !!e.done;
@@ -685,11 +688,18 @@ function toggleDone(e, d) {
   else e.done = !e.done;
 }
 function sortOcc(a, b) { if (a.done !== b.done) return a.done ? 1 : -1; return (a.e.time || '99:99').localeCompare(b.e.time || '99:99'); }
-function occs(from, to, filter) {
+function isSpan(e) { return !isRec(e) && e.endDate && e.endDate > e.date; }
+function occs(from, to, filter, allDays) {
   const out = [], rec = [];
   for (const e of state.events) {
     if (filter && !filter(e)) continue;
     if (isRec(e)) rec.push(e);
+    else if (isSpan(e)) {
+      if (e.endDate < from || e.date > to) continue;
+      const a = e.date > from ? e.date : from, b = e.endDate < to ? e.endDate : to;
+      if (allDays || from === to) { for (let s = a; s <= b; s = addDays(s, 1)) out.push({ e, d: s, done: !!e.done }); }
+      else out.push({ e, d: a, done: !!e.done });
+    }
     else if (e.date >= from && e.date <= to) out.push({ e, d: e.date, done: !!e.done });
   }
   if (rec.length) for (let s = from; s <= to; s = addDays(s, 1)) for (const e of rec) if (occursOn(e, s)) out.push({ e, d: s, done: isDone(e, s) });
@@ -1335,7 +1345,7 @@ function renderPlanner() {
   const first = new Date(y, m, 1);
   const start = ymd(new Date(y, m, 1 - (first.getDay() + 6) % 7));
   const today = todayStr();
-  const all = occs(start, addDays(start, 41));
+  const all = occs(start, addDays(start, 41), null, true);
   const byDate = {};
   for (const o of all) (byDate[o.d] ||= []).push(o);
   let cells = WD_SHORT.map(w => `<div class="wd">${w}</div>`).join('');
@@ -1385,11 +1395,13 @@ function eventRow(o, showDate, showCountdown) {
   if (e.cat === 'rodjendan' && e.repeat === 'yearly') { const age = parseYmd(d).getFullYear() - parseYmd(e.date).getFullYear(); if (age > 0 && age < 120) extra = `${age}. rođendan`; }
   const meta = e.cat === 'rodjendan' ? [showDate ? niceDate(d) : null, extra || 'Rođendan', d === todayStr() ? 'čestitaj! 🎉' : null].filter(Boolean).join(' · ') : [showDate ? niceDate(d) : null, e.time || (showDate ? null : 'Cijeli dan'), s ? s.name : c.name, extra || null].filter(Boolean).join(' · ');
   const color = eventColor(e);
-  const badge = showCountdown && !done ? `<span class="badge" style="background:${hexA(color,.12)};color:${color}">${countdown(d)}</span>` : '';
+  const span = isSpan(e), tdy = todayStr(), nDays = span ? daysBetween(e.date, e.endDate) + 1 : 0, iDay = span ? daysBetween(e.date, d) + 1 : 0;
+  const cdTxt = span && tdy >= e.date && tdy <= e.endDate ? 'u tijeku' : countdown(d);
+  const badge = showCountdown && !done ? `<span class="badge" style="background:${hexA(color,.12)};color:${color}">${cdTxt}</span>` : '';
   return `<div class="item ${done && e.cat !== 'rodjendan' ? 'done' : ''}" data-ev="${e.id}" data-d="${d}">
     ${e.cat === 'rodjendan' ? `<span class="bday">${icon('cake', 18, 1.8)}</span>` : `<span class="check ${done ? 'on' : ''}">${done ? icon('check', 14, 3) : ''}</span>`}
     <span class="bar" style="background:${color}"></span>
-    <div class="main"><div class="title">${esc(e.title)}</div><div class="meta">${isRec(e) ? '↻ ' : ''}${esc(meta)}${e.note ? ' · ' + esc(e.note) : ''}</div></div>
+    <div class="main"><div class="title">${esc(e.title)}</div><div class="meta">${isRec(e) ? '↻ ' : ''}${span ? `${shortDate(e.date)} – ${shortDate(e.endDate)} · ${iDay > 1 || d === tdy ? `dan ${iDay}/${nDays}` : nDays + ' ' + plural(nDays, 'dan', 'dana', 'dana')}${e.time && iDay === 1 ? ' · ' + e.time : ''}` : esc(meta)}${e.note ? ' · ' + esc(e.note) : ''}</div></div>
     ${badge}
   </div>`;
 }
@@ -1408,7 +1420,7 @@ function openEventSheet(existing, preset = {}) {
   const e = existing || { id: null, date: ui.sel, time: '', title: '', cat: 'osobno', note: '', subjectId: '', repeat: 'none', days: [], ...preset };
   let cat = e.cat, repeat = e.repeat || 'none', days = (e.days || []).slice();
   const subjOpts = `<option value="">— bez predmeta —</option>` + state.subjects.map(s => `<option value="${s.id}" ${s.id === e.subjectId ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
-  const ph = { faks: 'npr. Kolokvij, Ispit, Predaja zadaće', trening: 'npr. Teretana, Pilates', rodjendan: 'npr. Ana', posao: 'npr. Sastanak' }[cat] || 'npr. Doktor, Kava s Majom';
+  const ph = { putovanje: 'npr. Beč, Liverpool, skijanje', faks: 'npr. Kolokvij, Ispit, Predaja zadaće', trening: 'npr. Teretana, Pilates', rodjendan: 'npr. Ana', posao: 'npr. Sastanak' }[cat] || 'npr. Doktor, Kava s Majom';
   openSheet(existing ? 'Uredi obavezu' : 'Nova obaveza', `
     <div class="field"><label>Kategorija</label>
       <div class="chips" id="f-cat">${EVENT_CATS.map(c => `<button class="chip ${c.id === cat ? 'on' : ''}" data-id="${c.id}"><span style="color:${c.color}">●</span> ${c.name}</button>`).join('')}</div>
@@ -1418,6 +1430,7 @@ function openEventSheet(existing, preset = {}) {
       <div class="field"><label>${cat === 'rodjendan' ? 'Datum rođenja' : 'Datum'}</label><input id="f-date" type="date" value="${e.date}"></div>
       <div class="field"><label>Vrijeme</label><input id="f-time" type="time" value="${e.time || ''}"></div>
     </div>
+    <div class="field ${repeat === 'none' ? '' : 'hidden'}" id="f-end-wrap"><label>Traje do (zadnji dan) – neobavezno</label><input id="f-end" type="date" value="${e.endDate || ''}" min="${e.date || ''}"></div>
     <div class="field"><label>Ponavljanje</label>
       <div class="seg" id="f-rep" style="margin-bottom:8px">
         <button data-r="none" class="${repeat === 'none' ? 'on' : ''}">Ne</button>
@@ -1437,6 +1450,7 @@ function openEventSheet(existing, preset = {}) {
     if (r === 'weekly' && !days.length) { const d = document.getElementById('f-date').value; if (d) days = [wdIdx(d)]; }
     document.querySelectorAll('#f-days .chip').forEach(x => x.classList.toggle('on', days.includes(+x.dataset.i)));
     document.getElementById('f-days').classList.toggle('hidden', r !== 'weekly');
+    document.getElementById('f-end-wrap').classList.toggle('hidden', r !== 'none');
   };
   document.getElementById('f-cat').onclick = ev => {
     const b = ev.target.closest('[data-id]'); if (!b) return;
@@ -1446,7 +1460,9 @@ function openEventSheet(existing, preset = {}) {
     document.getElementById('f-title-l').textContent = cat === 'rodjendan' ? 'Čiji rođendan?' : 'Naziv';
     if (!existing && cat === 'rodjendan') setRepeat('yearly');
     if (!existing && cat === 'trening' && repeat === 'none') setRepeat('weekly');
+    if (cat === 'putovanje') { setRepeat('none'); document.getElementById('f-title').placeholder = 'npr. Beč, Liverpool, skijanje'; }
   };
+  document.getElementById('f-date').addEventListener('change', () => { const d = document.getElementById('f-date').value, en = document.getElementById('f-end'); en.min = d; if (en.value && en.value < d) en.value = ''; });
   document.getElementById('f-rep').onclick = ev => { const b = ev.target.closest('[data-r]'); if (b) setRepeat(b.dataset.r); };
   document.getElementById('f-days').onclick = ev => {
     const b = ev.target.closest('[data-i]'); if (!b) return;
@@ -1460,7 +1476,9 @@ function openEventSheet(existing, preset = {}) {
     if (!title) return toast('Upiši naziv');
     if (!date) return toast('Odaberi datum');
     if (repeat === 'weekly' && !days.length) return toast('Odaberi barem jedan dan');
-    const data = { title, date, time: document.getElementById('f-time').value, cat, note: document.getElementById('f-note').value.trim(),
+    const endV = repeat === 'none' ? document.getElementById('f-end').value : '';
+    if (endV && endV < date) return toast('Zadnji dan ne može biti prije prvog');
+    const data = { endDate: endV && endV > date ? endV : '', title, date, time: document.getElementById('f-time').value, cat, note: document.getElementById('f-note').value.trim(),
       subjectId: cat === 'faks' ? document.getElementById('f-subj').value : '', repeat, days: repeat === 'weekly' ? days : [] };
     if (existing) Object.assign(existing, data); else state.events.push({ id: uid(), done: false, doneDates: [], ...data });
     save(); closeSheet();
@@ -1496,6 +1514,7 @@ const TX_KEYWORDS = [
 ];
 const INCOME_RE = /\b(plaKa|plaKu|plaKe|primila|dobila|uplatili|uplata|uplatio|honorar|freelance|klijent|zaradila|povrat)\b/;
 const EVENT_CAT_RE = [
+  ['putovanje', /\b(putovanj|putujem|let za|avion|izlet|aerodrom|zraCn)/],
   ['trening', /\b(trening|teretan|gym|utezanj|pilates|joga|yoga|trCanj)/],
   ['rodjendan', /\b(roDendan|rodjendan)/],
   ['faks', /\b(faks|predavanj|ispit|kolokvij|kolok|vjeZb[ae]|seminar|rok|zadaK|projekt za faks)/],
