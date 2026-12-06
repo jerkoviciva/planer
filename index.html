@@ -411,6 +411,9 @@
 .fk-remind button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;background:none;border:0;color:inherit;text-align:left}
 .fk-remind button>span:first-child{font-size:20px}.fk-remind button>span:nth-child(2){flex:1;display:flex;flex-direction:column}.fk-remind i{font-style:normal;font-size:12px;color:var(--muted)}
 .fk-remind em{font-style:normal;font-family:'Space Mono',monospace;font-size:13px;font-weight:700}.fk-remind em.hot{color:var(--orange)}
+.etsy-new{margin:0 0 12px;background:#F1641E;border-color:#F1641E}
+.etsy-prev{font-size:15px;margin:0 0 6px}.etsy-prev span{font-size:12px;color:var(--muted)}.etsy-prev b{font-family:'Space Mono',monospace}
+.etsy-sold{font-style:normal;font-size:10px;color:var(--green);font-weight:700;margin-left:4px}
 .etsy-cash .ec-row{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.etsy-cash .ec-row:first-child{border-top:0}
 .etsy-cash .ec-row b{font-family:'Space Mono',monospace;font-size:15px}.etsy-cash .ec-row.tot{border-top:1.5px solid var(--ink);font-weight:700}
 .etsy-cash .ec-sub{font-size:11px;color:var(--muted);margin:-4px 0 4px}
@@ -1837,158 +1840,275 @@ function orderedDebts() {
 }
 
 /* ===================== ETSY SHOP ===================== */
+const ETSY_PRODUCTS = [
+  ['p-cal', 'Kalendar 2027 · Barely Functioning', 'fizicki', 30, 7.01, 16.84, 'izrada $11,87 + dostava US $7,49'],
+  ['p-mug', 'Šalica · Operating on Crumbs', 'fizicki', 17, null, null, 'izrada $5,03 + dostava'],
+  ['p-poster', 'Poster · Moonlit Floral Lake', 'fizicki', 19, null, null, 'cijena 19–28 € ovisno o veličini'],
+  ['p-glory', 'Majica · Glory in the Highest', 'fizicki', 30, null, null, ''],
+  ['p-99', 'Majica · He Leaves the 99', 'fizicki', 25, null, null, 'cijena 25–33 €'],
+  ['p-daughter', 'Majica · Daughter Your Faith', 'fizicki', 31.97, null, null, 'cijena 31,97–40,91 €'],
+  ['p-pub', 'Majica · Same Place Social Club', 'fizicki', 35, null, null, 'cijena 35–40 €'],
+  ['p-hoodie', 'Hoodie · Jesus Walking on Water', 'fizicki', 43, null, null, 'cijena 43–48 €'],
+  ['p-sweat', 'Sweatshirt · The Last Orders Club', 'fizicki', 59.40, null, null, 'cijena 59,40–77,17 €'],
+  ['p-sew-dig', 'Digital Sewing Planner (iPad)', 'digital', 8.90],
+  ['p-sew27', '2027 Sewing Planner', 'digital', 9.99],
+  ['p-lowen', 'Low Energy To Do List', 'digital', 8.80],
+  ['p-vinyl', 'Vinyl Record Collection Journal', 'digital', 8.90],
+  ['p-xmas', 'Christmas Planner', 'digital', 11.00],
+  ['p-bible', '2027 Chronological Bible Reading Plan', 'digital', 7.50],
+  ['p-faith', '2027 Christian Faith Planner', 'digital', 11.99],
+  ['p-bump', 'Bump & Bloom Pregnancy Planner', 'digital', 7.90],
+  ['p-grat', 'Digital Gratitude Journal', 'digital', 6.50],
+  ['p-cash', '13-Week Cash Flow Forecast Template', 'digital', 17.99],
+  ['p-52', '52 Weeks of Adventure Journal', 'digital', 5.90],
+  ['p-adv-b', 'Advent Journal Bundle (Adults & Kids)', 'digital', 10.99],
+  ['p-adv-k', 'Advent Journal for Kids', 'digital', 5.90],
+  ['p-adv', 'Advent Devotional Journal', 'digital', 7.90]
+].map(([id, title, type, price, ship, pf, note]) => ({ id, title, type, price, ship: ship ?? null, pf: pf ?? null, note: note || '' }));
 const ETSY_SEED = {
-  v: 2, opened: '2026-10',
-  months: {
-    '2026-10': { sales: 0, fees: 7.94, ads: 0.12 },
-    '2026-11': { sales: 42.99, fees: 16.08, ads: 32.23 },
-    '2026-12': { sales: 84.18, fees: 14.40, ads: 5.38, live: true }
-  },
+  v: 3, opened: '2026-10',
+  products: ETSY_PRODUCTS,
   orders: [
-    { id: 'o1', date: '2026-11-03', type: 'digital', title: 'Digital Sewing Planner', net: 7.29, pf: 0 },
-    { id: 'o2', date: '2026-11-29', type: 'kalendar', title: 'Kalendar 2027', net: 29.11, pf: 16.84, pfApprox: true },
-    { id: 'o3', date: '2026-12-05', type: 'kalendar', title: 'Kalendar 2027', net: 42.98, pf: 30.42, pfApprox: true },
-    { id: 'o4', date: '2026-12-06', type: 'kalendar', title: 'Kalendar 2027', net: 29.07, pf: 16.84, pfApprox: true }
+    { id: 'o1', date: '2026-11-03', productId: 'p-sew-dig', title: 'Digital Sewing Planner (iPad)', type: 'digital', gross: 8.90, net: 7.29, pf: 0 },
+    { id: 'o2', date: '2026-11-29', productId: 'p-cal', title: 'Kalendar 2027 · Barely Functioning', type: 'fizicki', gross: 34.09, net: 29.11, pf: 16.84, pfApprox: true },
+    { id: 'o3', date: '2026-12-05', productId: 'p-cal', title: 'Kalendar 2027 · Barely Functioning', type: 'fizicki', gross: 50.09, net: 42.98, pf: 30.42, pfApprox: true },
+    { id: 'o4', date: '2026-12-06', productId: 'p-cal', title: 'Kalendar 2027 · Barely Functioning', type: 'fizicki', gross: 34.09, net: 29.07, pf: 16.84, pfApprox: true }
+  ],
+  deductions: [
+    { id: 'd1', date: '2026-10-31', amount: 8.06, note: 'Listing naknade (otvaranje shopa) + oglasi' },
+    { id: 'd2', date: '2026-11-30', amount: 41.72, note: 'Etsy Ads 32,23 € + listing naknade' },
+    { id: 'd3', date: '2026-12-06', amount: 7.65, note: 'Etsy Ads 5,38 € + listing naknade (do 6. 12.)' }
   ],
   card: [{ id: 'c1', date: '2026-11-01', amount: 8.06, note: 'Etsy naplatio naknade za listopad' }],
-  payouts: [],
-  balance: { amount: 59.08, date: '2026-12-06' },
-  extra: []
+  payouts: [], extra: [], updated: '2026-12-06'
 };
+const ETSY_HOLD = 14;
 function etsyInit() {
-  if (!state.etsy) { state.etsy = JSON.parse(JSON.stringify(ETSY_SEED)); state.etsy.updated = '2026-12-06'; save(); }
-  const e = state.etsy;
-  if (!e.v || e.v < 2) { // nadogradnja s prve verzije: zadrži ispravljene Printify iznose
-    const pfs = (e.printify || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+  if (!state.etsy) { state.etsy = JSON.parse(JSON.stringify(ETSY_SEED)); save(); }
+  let e = state.etsy;
+  if (!e.v || e.v < 3) {
     const seed = JSON.parse(JSON.stringify(ETSY_SEED));
-    seed.orders.filter(o => o.type === 'kalendar').forEach((o, i) => { const p = pfs[i]; if (p) { o.pf = p.eur; o.pfApprox = !!p.approx; o.date = p.date; } });
-    pfs.slice(3).forEach(p => seed.orders.push({ id: uid(), date: p.date, type: 'kalendar', title: p.note || 'Narudžba', net: 0, pf: p.eur, pfApprox: !!p.approx }));
-    Object.keys(e.months || {}).forEach(k => { seed.months[k] = Object.assign(seed.months[k] || {}, e.months[k]); });
-    seed.extra = e.extra || []; seed.updated = e.updated || '2026-12-06'; state.etsy = seed; save(); return seed;
+    const old = e.orders || [];
+    if (old.length) { // zadrži tvoje ispravke (Printify, neto) i narudžbe dodane u međuvremenu
+      seed.orders.forEach(o => { const m = old.find(x => x.date === o.date && (x.type === 'digital') === (o.type === 'digital')); if (m) { o.net = m.net || o.net; o.pf = m.pf ?? o.pf; o.pfApprox = !!m.pfApprox; } });
+      old.filter(x => !seed.orders.some(o => o.date === x.date && (x.type === 'digital') === (o.type === 'digital'))).forEach(x => seed.orders.push({ id: x.id || uid(), date: x.date, productId: null, title: x.title || 'Narudžba', type: x.type === 'digital' ? 'digital' : 'fizicki', gross: null, net: x.net, pf: x.pf, pfApprox: !!x.pfApprox }));
+    }
+    seed.extra = e.extra || []; seed.payouts = e.payouts || []; if ((e.card || []).length) seed.card = e.card;
+    state.etsy = e = seed; save();
   }
-  e.months ||= {}; e.orders ||= []; e.extra ||= []; e.card ||= []; e.payouts ||= []; e.balance ||= { amount: 0, date: '' }; return e;
+  e.products ||= []; e.orders ||= []; e.deductions ||= []; e.card ||= []; e.payouts ||= []; e.extra ||= [];
+  return e;
 }
 const ymOf = d => d.slice(0, 7);
 const MON_HR = ['siječanj', 'veljača', 'ožujak', 'travanj', 'svibanj', 'lipanj', 'srpanj', 'kolovoz', 'rujan', 'listopad', 'studeni', 'prosinac'];
 const ymName = ym => { const [y, m] = ym.split('-').map(Number); return `${MON_HR[m - 1]} ${y}.`; };
-function etsyMonthList(e) {
-  const keys = new Set(Object.keys(e.months)); e.orders.forEach(o => keys.add(ymOf(o.date))); e.extra.forEach(x => keys.add(ymOf(x.date))); keys.add(todayStr().slice(0, 7));
+const sgn = v => `${v < 0 ? '−' : '+'}${eur2(Math.abs(v))}`;
+const sum = (a, f) => a.reduce((x, y) => x + (+f(y) || 0), 0);
+const etsyNetEst = g => Math.max(0, Math.round((g * 0.86425 - 0.375) * 100) / 100);
+function etsyCash(e) {
+  const t = todayStr();
+  const nets = sum(e.orders, o => o.net), ded = sum(e.deductions, d => d.amount), card = sum(e.card, c => c.amount), paid = sum(e.payouts, p => p.amount);
+  const balance = nets - ded + card - paid;
+  const pendingOrders = e.orders.filter(o => addDays(o.date, ETSY_HOLD) > t);
+  const pending = sum(pendingOrders, o => o.net);
+  return { balance, pending, available: balance - pending, pendingOrders, paid, card };
+}
+function etsyTotals(e) {
+  const gross = sum(e.orders, o => o.gross), net = sum(e.orders, o => o.net), pf = sum(e.orders, o => o.pf), ded = sum(e.deductions, d => d.amount), ex = sum(e.extra, x => x.amount);
+  return { gross, net, pf, ded, ex, fees: gross ? gross - net : 0, profit: net - pf - ded - ex, orders: e.orders.length };
+}
+function etsyMonths(e) {
+  const keys = new Set([todayStr().slice(0, 7)]); [...e.orders, ...e.deductions, ...e.extra].forEach(x => keys.add(ymOf(x.date)));
   let ks = [...keys].filter(k => k >= (e.opened || '2000-01')).sort();
   if (ks.length) { const out = []; let [y, m] = ks[0].split('-').map(Number); const last = ks[ks.length - 1]; while (true) { const k = `${y}-${String(m).padStart(2, '0')}`; out.push(k); if (k >= last) break; m++; if (m > 12) { m = 1; y++; } } ks = out; }
-  return ks.map(k => { const r = e.months[k] || { sales: 0, fees: 0, ads: 0 };
-    const os = e.orders.filter(o => ymOf(o.date) === k);
-    const pf = os.reduce((a, o) => a + (+o.pf || 0), 0);
-    const ex = e.extra.filter(x => ymOf(x.date) === k).reduce((a, x) => a + (+x.amount || 0), 0);
-    const cost = (+r.fees || 0) + (+r.ads || 0) + pf + ex;
-    return { k, r, sales: +r.sales || 0, fees: +r.fees || 0, ads: +r.ads || 0, pf, ex, cost, profit: (+r.sales || 0) - cost, orders: os.length }; });
+  return ks.map(k => { const os = e.orders.filter(o => ymOf(o.date) === k), ds = e.deductions.filter(d => ymOf(d.date) === k), xs = e.extra.filter(x => ymOf(x.date) === k);
+    const margin = sum(os, o => o.net - (+o.pf || 0)), ded = sum(ds, d => d.amount), ex = sum(xs, x => x.amount);
+    return { k, n: os.length, gross: sum(os, o => o.gross), margin, ded, ex, profit: margin - ded - ex }; });
 }
-function etsyTotals(rows) { const t = { sales: 0, fees: 0, ads: 0, pf: 0, ex: 0, cost: 0, profit: 0, orders: 0 }; rows.forEach(r => { for (const k in t) t[k] += r[k]; }); return t; }
 function etsyMargins(e) {
-  const by = {}; e.orders.forEach(o => { if (!(o.net > 0)) return; (by[o.type] ||= []).push(o.net - (+o.pf || 0)); });
+  const by = {}; e.orders.forEach(o => { if (!(o.net > 0)) return; const k = o.productId || o.type; (by[k] ||= []).push(o.net - (+o.pf || 0)); });
   const avg = a => a && a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
-  return { kalendar: avg(by.kalendar), digital: avg(by.digital) };
+  const cal = avg(by['p-cal']), dig = avg(e.orders.filter(o => o.type === 'digital' && o.net > 0).map(o => o.net));
+  return { kalendar: cal, digital: dig };
 }
 function etsyCardHtml() {
-  const e = etsyInit(), t = etsyTotals(etsyMonthList(e));
+  const e = etsyInit(), t = etsyTotals(e), c = etsyCash(e);
   return `<button class="card etsy-card" id="etsyOpen">
     <div class="kicker">🛍️ Etsy shop · od otvaranja</div>
-    <div class="etsy-row"><div><i>Prodaja</i><b>${eur2(t.sales)}</b></div><div><i>Troškovi</i><b>${eur2(t.cost)}</b></div><div><i>Profit</i><b class="${t.profit < 0 ? 'neg' : 'pos'}">${t.profit < 0 ? '−' : '+'}${eur2(Math.abs(t.profit))}</b></div></div>
+    <div class="etsy-row"><div><i>Profit</i><b class="${t.profit < 0 ? 'neg' : 'pos'}">${sgn(t.profit)}</b></div><div><i>Narudžbe</i><b>${t.orders}</b></div><div><i>Na Etsyju</i><b>${eur2(c.balance)}</b></div></div>
     <span class="go">Detaljno ↗</span></button>`;
 }
-const sgn = v => `${v < 0 ? '−' : '+'}${eur2(Math.abs(v))}`;
 function renderEtsy() {
-  const e = etsyInit(), rows = etsyMonthList(e), t = etsyTotals(rows), mg = etsyMargins(e);
+  const e = etsyInit(), t = etsyTotals(e), c = etsyCash(e), mg = etsyMargins(e), months = etsyMonths(e), tdy = todayStr();
   setHeader('Etsy shop', 'Profit & troškovi', { back: true });
-  const curK = todayStr().slice(0, 7), cur = rows.find(r => r.k === curK);
-  const maxV = Math.max(1, ...rows.map(r => Math.max(r.sales, r.cost)));
-  const bar = (v, c) => `<span class="eb" style="width:${Math.min(100, v / maxV * 100)}%;background:${c}"></span>`;
-  const pocketPf = t.pf, pocketCard = e.card.reduce((a, c) => a + (+c.amount || 0), 0), pocketEx = t.ex;
-  const pocket = pocketPf + pocketCard + pocketEx, paid = e.payouts.reduce((a, p) => a + (+p.amount || 0), 0), bal = +e.balance.amount || 0;
-  const cashNet = paid + bal - pocket;
+  const pocket = t.pf + c.card + t.ex;
+  const cur = months.find(m => m.k === tdy.slice(0, 7));
   const ins = [];
-  if (mg.kalendar != null) ins.push(`Jedan <b>kalendar</b> ti nakon Etsy naknada i Printifyja ostavi oko <b>${eur2(mg.kalendar)}</b>${mg.digital != null ? `, a <b>digitalni planner</b> oko <b>${eur2(mg.digital)}</b> – bez troška izrade` : ''}. To je prije oglasa i naknada za oglase (listing fees).`);
-  if (t.sales && t.ads / t.sales > 0.2) ins.push(`Oglasi su zasad pojeli <b>${Math.round(t.ads / t.sales * 100)} %</b> prodaje. U studenom je Etsy Ads koštao ${eur2((e.months['2026-11'] || {}).ads || 0)} – to je skoro ${mg.kalendar ? Math.round(((e.months['2026-11'] || {}).ads || 0) / mg.kalendar) : '–'} kalendara zarade.`);
-  if (cur && cur.ads > 0 && mg.kalendar) ins.push(`Ovaj mjesec oglasi zasad koštaju ${eur2(cur.ads)} – pokriva ih <b>${Math.max(1, Math.ceil(cur.ads / mg.kalendar))}</b> ${plural(Math.max(1, Math.ceil(cur.ads / mg.kalendar)), 'prodani kalendar', 'prodana kalendara', 'prodanih kalendara')}. Pravilo: <b>svakih ~${eur2(mg.kalendar)} oglasa mora donijeti barem jednu prodaju</b>.`);
+  if (mg.kalendar != null) ins.push(`Jedan <b>kalendar</b> ti ostavi oko <b>${eur2(mg.kalendar)}</b> nakon Etsy naknada i Printifyja${mg.digital != null ? `, a <b>digitalni proizvod</b> oko <b>${eur2(mg.digital)}</b>` : ''} – prije oglasa.`);
+  if (t.ded > 0 && mg.kalendar) ins.push(`Oglasi i ostale Etsy naknade zasad su odnijeli <b>${eur2(t.ded)}</b> – to je zarada od otprilike <b>${Math.round(t.ded / mg.kalendar)}</b> ${plural(Math.round(t.ded / mg.kalendar), 'kalendara', 'kalendara', 'kalendara')}. Pravilo: svakih ~${eur2(mg.kalendar)} oglasa mora donijeti barem jednu prodaju.`);
+  const maxV = Math.max(1, ...months.map(m => Math.max(Math.abs(m.margin), m.ded + m.ex)));
   view.innerHTML = `
+    <button class="btn etsy-new" id="ordAdd">＋ Nova narudžba</button>
     <div class="card etsy-hero">
-      <div class="kicker">Od otvaranja (${ymName(e.opened || rows[0].k)})</div>
+      <div class="kicker">Od otvaranja (${ymName(e.opened)})</div>
       <div class="etsy-big ${t.profit < 0 ? 'neg' : 'pos'}">${sgn(t.profit)}</div>
-      <div class="lbl">${t.profit < 0 ? 'zasad si u minusu' : 'čisti profit'} · ${e.orders.length} ${plural(e.orders.length, 'narudžba', 'narudžbe', 'narudžbi')}</div>
-      <div class="etsy-split"><div><i>Prodaja</i><b>${eur2(t.sales)}</b></div><div><i>Svi troškovi</i><b>${eur2(t.cost)}</b></div></div>
-      <div class="etsy-bd">
-        <div><span>Etsy naknade</span><b>${eur2(t.fees)}</b></div>
-        <div><span>Marketing (Etsy Ads)</span><b>${eur2(t.ads)}</b></div>
-        <div><span>Printify (izrada + dostava)</span><b>${eur2(t.pf)}</b></div>
-        ${t.ex ? `<div><span>Ostalo (izvan Etsyja)</span><b>${eur2(t.ex)}</b></div>` : ''}
+      <div class="lbl">${t.profit < 0 ? 'zasad si u minusu' : 'čisti profit'} · ${t.orders} ${plural(t.orders, 'narudžba', 'narudžbe', 'narudžbi')}</div>
+      <div class="etsy-bd" style="margin-top:12px">
+        <div><span>Prodaja (kupci platili, bez poreza)</span><b>${eur2(t.gross)}</b></div>
+        <div><span>− Etsy naknade po narudžbi</span><b>${eur2(t.fees)}</b></div>
+        <div><span>− Printify (izrada + dostava)</span><b>${eur2(t.pf)}</b></div>
+        <div><span>− Oglasi i ostale Etsy naknade</span><b>${eur2(t.ded)}</b></div>
+        ${t.ex ? `<div><span>− Ostalo (izvan Etsyja)</span><b>${eur2(t.ex)}</b></div>` : ''}
       </div>
     </div>
-    <div class="sec-head"><span class="section-title">Gdje je novac?</span><button class="link-btn" id="balEdit">Ažuriraj</button></div>
+    <div class="sec-head"><span class="section-title">Etsy balance</span><button class="link-btn" id="syncBal">Uskladi s Etsyjem</button></div>
     <div class="card etsy-cash">
+      <div class="ec-row"><span>⏳ Na Etsyju ukupno</span><b>${eur2(c.balance)}</b></div>
+      <div class="ec-sub">dostupno ${sgn(c.available)} · na čekanju ${eur2(c.pending)}${c.pendingOrders.length ? ` (${c.pendingOrders.length} ${plural(c.pendingOrders.length, 'narudžba', 'narudžbe', 'narudžbi')}, Etsy pušta ${ETSY_HOLD} dana nakon prodaje)` : ''}</div>
+      <div class="ec-row"><span>🏦 Isplaćeno na račun</span><b>${eur2(c.paid)}</b></div>
       <div class="ec-row"><span>💳 Dala iz svog džepa</span><b class="neg">−${eur2(pocket)}</b></div>
-      <div class="ec-sub">Printify ${eur2(pocketPf)} · Etsy s kartice ${eur2(pocketCard)}${pocketEx ? ' · ostalo ' + eur2(pocketEx) : ''}</div>
-      <div class="ec-row"><span>🏦 Isplaćeno na račun</span><b>${eur2(paid)}</b></div>
-      <div class="ec-row"><span>⏳ Čeka na Etsyju</span><b>${eur2(bal)}</b></div>
-      <div class="ec-sub">stanje ${e.balance.date ? 'na ' + shortDate(e.balance.date) : '–'} · Etsy isplaćuje kad je dostupni saldo iznad 0 (≈14 dana nakon prodaje)</div>
-      <div class="ec-row tot"><span>Kad sve sjedne</span><b class="${cashNet < 0 ? 'neg' : 'pos'}">${sgn(cashNet)}</b></div>
+      <div class="ec-sub">Printify ${eur2(t.pf)} · Etsy s kartice ${eur2(c.card)}${t.ex ? ' · ostalo ' + eur2(t.ex) : ''}</div>
+      <button class="btn" id="payIn" style="margin-top:12px">🏦 Etsy mi je uplatio</button>
     </div>
     ${ins.length ? `<div class="card etsy-ins">${ins.map(x => `<p>💡 ${x}</p>`).join('')}</div>` : ''}
-    <div class="sec-head"><span class="section-title">Narudžbe</span><button class="link-btn" id="ordAdd">+ Dodaj</button></div>
-    <div class="card tight">${e.orders.slice().sort((a, b) => b.date.localeCompare(a.date)).map(o => { const m = o.net - (+o.pf || 0); return `<button class="etsy-o" data-o="${o.id}"><span class="ic">${o.type === 'digital' ? '📲' : '📅'}</span><span class="m"><b>${esc(o.title || (o.type === 'digital' ? 'Digitalni proizvod' : 'Kalendar'))}</b><i>${shortDate(o.date)} · Etsy neto ${eur2(o.net)}${o.pf ? ` · Printify ${o.pfApprox ? '≈' : ''}${eur2(o.pf)}` : ''}</i></span><b class="${m < 0 ? 'neg' : 'pos'}">${sgn(m)}</b></button>`; }).join('') || '<div class="empty">Nema narudžbi.</div>'}</div>
-    <div class="note" style="margin:6px 0 0">„Etsy neto” = koliko ti ostane od narudžbe nakon Etsy naknada i poreza (vidiš ga u Payment account kod narudžbe). ≈ = Printify preračunat iz dolara – upiši točan iznos s izvoda kartice.</div>
+    <div class="sec-head"><span class="section-title">Narudžbe</span></div>
+    <div class="card tight">${e.orders.slice().sort((a, b) => b.date.localeCompare(a.date)).map(o => { const m = o.net - (+o.pf || 0), rel = addDays(o.date, ETSY_HOLD); return `<button class="etsy-o" data-o="${o.id}"><span class="ic">${o.type === 'digital' ? '📲' : '📦'}</span><span class="m"><b>${esc(o.title || 'Narudžba')}</b><i>${shortDate(o.date)} · neto ${eur2(o.net)}${o.pf ? ` · Printify ${o.pfApprox ? '≈' : ''}${eur2(o.pf)}` : ''}${rel > tdy ? ` · na Etsyju do ${shortDate(rel)}` : ''}</i></span><b class="${m < 0 ? 'neg' : 'pos'}">${sgn(m)}</b></button>`; }).join('') || '<div class="empty">Nema narudžbi.</div>'}</div>
+    <div class="note" style="margin:6px 0 0">≈ = Printify preračunat iz dolara – tapni narudžbu i upiši točan iznos s izvoda kartice.</div>
     <div class="sec-head"><span class="section-title">Po mjesecima</span></div>
-    <div class="card tight">${rows.slice().reverse().map(r => `<button class="etsy-m" data-ym="${r.k}">
-      <div class="etsy-mh"><b>${ymName(r.k)}${(e.months[r.k] || {}).live || r.k === curK ? ' <em>u tijeku</em>' : ''}</b><span class="${r.profit < 0 ? 'neg' : 'pos'}">${sgn(r.profit)}</span></div>
-      <div class="etsy-bars"><div>${bar(r.sales, 'var(--green)')}</div><div>${bar(r.cost, 'var(--orange)')}</div></div>
-      <div class="etsy-ms">${r.orders} ${plural(r.orders, 'narudžba', 'narudžbe', 'narudžbi')} · prodaja ${eur2(r.sales)} · naknade ${eur2(r.fees)} · oglasi ${eur2(r.ads)} · Printify ${eur2(r.pf)}${r.ex ? ' · ostalo ' + eur2(r.ex) : ''}</div></button>`).join('')}</div>
+    <div class="card tight">${months.slice().reverse().map(m => `<div class="etsy-m">
+      <div class="etsy-mh"><b>${ymName(m.k)}${m.k === tdy.slice(0, 7) ? ' <em>u tijeku</em>' : ''}</b><span class="${m.profit < 0 ? 'neg' : 'pos'}">${sgn(m.profit)}</span></div>
+      <div class="etsy-bars"><div><span class="eb" style="width:${Math.max(0, m.margin) / maxV * 100}%;background:var(--green)"></span></div><div><span class="eb" style="width:${(m.ded + m.ex) / maxV * 100}%;background:var(--orange)"></span></div></div>
+      <div class="etsy-ms">${m.n} ${plural(m.n, 'narudžba', 'narudžbe', 'narudžbi')} · zarada od narudžbi ${sgn(m.margin)} · oglasi/naknade −${eur2(m.ded)}${m.ex ? ' · ostalo −' + eur2(m.ex) : ''}</div></div>`).join('')}</div>
+    <div class="sec-head"><span class="section-title">Oglasi i Etsy naknade</span></div>
+    <div class="card tight">${e.deductions.slice().sort((a, b) => b.date.localeCompare(a.date)).map(d => `<button class="etsy-li" data-d="${d.id}"><span>${shortDate(d.date)}</span><span>${esc(d.note || 'Etsy odbitak')}</span><b>${d.amount < 0 ? '+' : '−'}${eur2(Math.abs(d.amount))}</b></button>`).join('') || '<div class="empty">—</div>'}</div>
+    <div class="note" style="margin:6px 0 0">Ovdje se automatski upiše razlika kad potvrdiš isplatu ili uskladiš saldo – to su Etsy Ads i listing naknade.</div>
     <div class="sec-head"><span class="section-title">Ostali troškovi</span><button class="link-btn" id="exAdd">+ Dodaj</button></div>
     <div class="card tight">${e.extra.length ? e.extra.slice().sort((a, b) => b.date.localeCompare(a.date)).map(x => `<button class="etsy-li" data-ex="${x.id}"><span>${shortDate(x.date)}</span><span>${esc(x.label)}</span><b>${eur2(x.amount)}</b></button>`).join('') : '<div class="empty">Canva, mockupi, uzorci, Pinterest oglasi… sve što plaćaš izvan Etsyja.</div>'}</div>
-    ${etsyBudgetHint()}
-    <div class="note" style="margin:14px 0 0">Mjesečne brojke iz Etsy → Payment account → Monthly statements. Zadnje ažurirano: ${e.updated ? shortDate(e.updated) : '–'}. Tapni mjesec da ih ispraviš.</div>`;
-  view.querySelectorAll('[data-ym]').forEach(b => b.onclick = () => openEtsyMonthSheet(b.dataset.ym));
+    <div class="sec-head"><span class="section-title">Proizvodi (${e.products.length})</span><button class="link-btn" id="prAdd">+ Dodaj</button></div>
+    <div class="card tight">${e.products.slice().sort((a, b) => (a.type > b.type ? -1 : a.type < b.type ? 1 : 0) || a.title.localeCompare(b.title)).map(p => { const n = e.orders.filter(o => o.productId === p.id).length; return `<button class="etsy-li" data-p="${p.id}"><span>${p.type === 'digital' ? '📲' : '📦'}</span><span>${esc(p.title)}${n ? ` <em class="etsy-sold">${n}× prodano</em>` : ''}</span><b>${eur2(p.price)}</b></button>`; }).join('')}</div>
+    ${etsyBudgetHint()}`;
+  document.getElementById('ordAdd').onclick = () => openEtsyOrderSheet();
+  document.getElementById('payIn').onclick = openEtsyPayoutSheet;
+  document.getElementById('syncBal').onclick = openEtsySyncSheet;
+  document.getElementById('exAdd').onclick = () => openEtsyExtraSheet();
+  document.getElementById('prAdd').onclick = () => openEtsyProductSheet();
   view.querySelectorAll('[data-o]').forEach(b => b.onclick = () => openEtsyOrderSheet(e.orders.find(o => o.id === b.dataset.o)));
   view.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => openEtsyExtraSheet(e.extra.find(x => x.id === b.dataset.ex)));
-  document.getElementById('ordAdd').onclick = () => openEtsyOrderSheet();
-  document.getElementById('exAdd').onclick = () => openEtsyExtraSheet();
-  document.getElementById('balEdit').onclick = openEtsyCashSheet;
+  view.querySelectorAll('[data-p]').forEach(b => b.onclick = () => openEtsyProductSheet(e.products.find(x => x.id === b.dataset.p)));
+  view.querySelectorAll('[data-d]').forEach(b => b.onclick = () => openEtsyDeductionSheet(e.deductions.find(x => x.id === b.dataset.d)));
 }
 function etsyBudgetHint() {
   const e = etsyInit();
   const tx = (state.tx || []).filter(t => t.type === 'out' && /printify|etsy/i.test(t.note || '') && t.date >= (e.opened || '2000') + '-01');
   if (!tx.length) return '';
-  return `<div class="note" style="margin:10px 0 0">U budžetu imaš ${tx.length} ${plural(tx.length, 'trošak', 'troška', 'troškova')} s „Printify/Etsy” u bilješci, ukupno ${eur2(tx.reduce((a, t) => a + t.amount, 0))}. Usporedi s gornjim iznosima i ispravi ako se razlikuju.</div>`;
+  return `<div class="note" style="margin:10px 0 0">U budžetu imaš ${tx.length} ${plural(tx.length, 'trošak', 'troška', 'troškova')} s „Printify/Etsy” u bilješci, ukupno ${eur2(sum(tx, t => t.amount))}. Usporedi s Printify iznosima u narudžbama.</div>`;
 }
 const numIn = id => { const x = parseAmount((document.getElementById(id) || {}).value || ''); return isFinite(x) ? Math.abs(x) : 0; };
-const vIn = n => n ? String(n).replace('.', ',') : '';
-function openEtsyMonthSheet(k) {
-  const e = etsyInit(), r = e.months[k] || { sales: 0, fees: 0, ads: 0 };
-  openSheet(ymName(k), `<div class="note" style="margin:0 0 12px">Prepiši iz Etsy → Payment account → Monthly statements → ${ymName(k)}. Naknade i marketing upiši kao pozitivne brojeve.</div>
-    <div class="row2"><div class="field"><label>Sales (prodaja)</label><input id="m-s" inputmode="decimal" value="${vIn(r.sales)}"></div><div class="field"><label>Fees (naknade)</label><input id="m-f" inputmode="decimal" value="${vIn(r.fees)}"></div></div>
-    <div class="field"><label>Marketing</label><input id="m-a" inputmode="decimal" value="${vIn(r.ads)}"></div>
-    <label class="fk-ix" style="margin:0 0 14px"><input type="checkbox" id="m-l" ${r.live ? 'checked' : ''}> mjesec još traje</label>
-    <button class="btn" id="m-save">Spremi</button>`);
-  document.getElementById('m-save').onclick = () => { e.months[k] = { sales: numIn('m-s'), fees: numIn('m-f'), ads: numIn('m-a'), live: document.getElementById('m-l').checked }; e.updated = todayStr(); save(); closeSheet(); render(); toast('Spremljeno'); };
-}
+const vIn = n => n || n === 0 ? String(n).replace('.', ',') : '';
 function openEtsyOrderSheet(o) {
-  const e = etsyInit(), it = o || { date: todayStr(), type: 'kalendar', title: '', net: '', pf: '' };
-  let type = it.type;
-  openSheet(o ? 'Narudžba' : 'Nova narudžba', `
-    <div class="chips" id="o-ty" style="margin-bottom:12px"><button class="chip ${type === 'kalendar' ? 'on' : ''}" data-t="kalendar">📅 Fizički (Printify)</button><button class="chip ${type === 'digital' ? 'on' : ''}" data-t="digital">📲 Digitalni</button></div>
-    <div class="row2"><div class="field"><label>Datum</label><input id="o-d" type="date" value="${it.date}"></div><div class="field"><label>Proizvod</label><input id="o-t" value="${esc(it.title || '')}" placeholder="npr. Kalendar 2027" autocomplete="off"></div></div>
-    <div class="field"><label>Etsy neto (nakon naknada i poreza) €</label><input id="o-n" inputmode="decimal" value="${vIn(it.net)}" placeholder="npr. 29,07"></div>
-    <div class="row2" id="o-pfw" ${type === 'digital' ? 'style="display:none"' : ''}><div class="field"><label>Printify (€)</label><input id="o-p" inputmode="decimal" value="${vIn(it.pf)}"></div><div class="field"><label>ili u USD</label><input id="o-u" inputmode="decimal" placeholder="npr. 19,36"></div></div>
-    <button class="btn" id="o-save">Spremi</button>${o ? '<button class="btn danger" id="o-del">Obriši</button>' : ''}`);
-  let pfTouched = false;
-  document.getElementById('o-p').oninput = () => { pfTouched = true; };
-  document.getElementById('o-u').oninput = () => { const u = parseAmount(document.getElementById('o-u').value); if (u > 0) { document.getElementById('o-p').value = (u * 0.87).toFixed(2).replace('.', ','); pfTouched = false; } };
-  document.getElementById('o-ty').onclick = ev => { const b = ev.target.closest('[data-t]'); if (!b) return; type = b.dataset.t; document.querySelectorAll('#o-ty .chip').forEach(x => x.classList.toggle('on', x === b)); document.getElementById('o-pfw').style.display = type === 'digital' ? 'none' : ''; };
-  document.getElementById('o-save').onclick = () => {
-    const d = document.getElementById('o-d').value; if (!d) return toast('Odaberi datum');
-    const usd = parseAmount(document.getElementById('o-u').value);
-    const data = { date: d, type, title: document.getElementById('o-t').value.trim(), net: numIn('o-n'), pf: type === 'digital' ? 0 : numIn('o-p'), pfApprox: type !== 'digital' && (usd > 0 && !pfTouched ? true : (o && !pfTouched ? !!o.pfApprox : false)) };
-    if (o) Object.assign(o, data); else e.orders.push({ id: uid(), ...data });
-    save(); closeSheet(); render(); toast('Spremljeno');
+  const e = etsyInit(), isNew = !o;
+  const it = o || { date: todayStr(), productId: '', gross: null, net: null, pf: null };
+  const prod = id => e.products.find(p => p.id === id);
+  let netTouched = !isNew, pfTouched = !isNew;
+  const opts = `<option value="">— odaberi proizvod —</option><optgroup label="📦 Fizički (Printify)">${e.products.filter(p => p.type !== 'digital').map(p => `<option value="${p.id}" ${p.id === it.productId ? 'selected' : ''}>${esc(p.title)} · ${eur2(p.price)}</option>`).join('')}</optgroup><optgroup label="📲 Digitalni">${e.products.filter(p => p.type === 'digital').map(p => `<option value="${p.id}" ${p.id === it.productId ? 'selected' : ''}>${esc(p.title)} · ${eur2(p.price)}</option>`).join('')}</optgroup>`;
+  const p0 = prod(it.productId);
+  openSheet(isNew ? 'Nova narudžba' : 'Narudžba', `
+    <div class="field"><label>Proizvod</label><select id="o-p">${opts}</select></div>
+    <div class="row2"><div class="field"><label>Datum</label><input id="o-d" type="date" value="${it.date}"></div><div class="field"><label>Cijena artikla (€)</label><input id="o-pr" inputmode="decimal" value="${vIn(o ? (o.gross != null ? Math.round((o.gross - (o.ship || 0)) * 100) / 100 : '') : '')}"></div></div>
+    <div class="row2" id="o-shw" ${p0 && p0.type === 'digital' ? 'style="display:none"' : ''}><div class="field"><label>Dostava koju je kupac platio</label><input id="o-sh" inputmode="decimal" value="${vIn(o ? o.ship : '')}"></div><div class="field"><label>Printify (€)</label><input id="o-pf" inputmode="decimal" value="${vIn(it.pf)}"></div></div>
+    <div class="field" id="o-usw" ${p0 && p0.type === 'digital' ? 'style="display:none"' : ''}><label>Printify u USD (ako znaš samo dolare)</label><input id="o-us" inputmode="decimal" placeholder="npr. 19,36"></div>
+    <div class="field"><label>Etsy neto (nakon naknada i poreza) – procjena, ispravi ako znaš točno</label><input id="o-n" inputmode="decimal" value="${vIn(it.net)}"></div>
+    <div class="etsy-prev" id="o-prev"></div>
+    <div class="note" id="o-note" style="margin:0 0 12px"></div>
+    <button class="btn" id="o-save">${isNew ? 'Dodaj narudžbu' : 'Spremi'}</button>${o ? '<button class="btn danger" id="o-del">Obriši</button>' : ''}`);
+  const $ = id => document.getElementById(id);
+  const recalc = () => {
+    const p = prod($('o-p').value), dig = p ? p.type === 'digital' : (o && o.type === 'digital');
+    $('o-shw').style.display = dig ? 'none' : ''; $('o-usw').style.display = dig ? 'none' : '';
+    const g = numIn('o-pr') + (dig ? 0 : numIn('o-sh'));
+    if (!netTouched && g > 0) $('o-n').value = vIn(etsyNetEst(g));
+    const net = numIn('o-n'), pf = dig ? 0 : numIn('o-pf');
+    $('o-prev').innerHTML = net ? `Profit od ove narudžbe: <b class="${net - pf < 0 ? 'neg' : 'pos'}">${sgn(net - pf)}</b> <span>(neto ${eur2(net)}${dig ? '' : ' − Printify ' + eur2(pf)})</span>` : '';
+    $('o-note').textContent = p && p.note ? p.note : (!dig && !pf ? 'Printify iznos vidiš u Printify → Orders → Total cost.' : '');
   };
-  if (o) document.getElementById('o-del').onclick = () => { e.orders = e.orders.filter(x => x !== o); save(); closeSheet(); render(); };
+  $('o-p').onchange = () => { const p = prod($('o-p').value); if (p) { $('o-pr').value = vIn(p.price); if (p.type !== 'digital') { $('o-sh').value = vIn(p.ship); if (!pfTouched) $('o-pf').value = vIn(p.pf); } netTouched = false; } recalc(); };
+  ['o-pr', 'o-sh'].forEach(id => $(id).oninput = recalc);
+  $('o-pf').oninput = () => { pfTouched = true; recalc(); };
+  $('o-n').oninput = () => { netTouched = true; recalc(); };
+  $('o-us').oninput = () => { const u = parseAmount($('o-us').value); if (u > 0) { $('o-pf').value = (u * 0.87).toFixed(2).replace('.', ','); pfTouched = true; } recalc(); };
+  recalc();
+  $('o-save').onclick = () => {
+    const p = prod($('o-p').value); if (!p && isNew) return toast('Odaberi proizvod');
+    const dig = p ? p.type === 'digital' : o.type === 'digital';
+    const pr = numIn('o-pr'), sh = dig ? 0 : numIn('o-sh'), net = numIn('o-n'), pf = dig ? 0 : numIn('o-pf');
+    if (!net) return toast('Upiši cijenu ili Etsy neto');
+    const data = { date: $('o-d').value || todayStr(), productId: p ? p.id : it.productId, title: p ? p.title : it.title, type: dig ? 'digital' : 'fizicki', gross: pr ? pr + sh : it.gross, ship: sh || null, net, pf, pfApprox: !dig && parseAmount($('o-us').value) > 0 };
+    if (o) Object.assign(o, data); else e.orders.push({ id: uid(), ...data });
+    if (p && !dig && pf && !p.pf) p.pf = pf;
+    save(); closeSheet(); render(); toast(isNew ? `🎉 Prodano! ${sgn(net - pf)}` : 'Spremljeno');
+  };
+  if (o) $('o-del').onclick = () => { if (!confirm('Obrisati ovu narudžbu?')) return; e.orders = e.orders.filter(x => x !== o); save(); closeSheet(); render(); };
+}
+function openEtsyPayoutSheet() {
+  const e = etsyInit(), c = etsyCash(e), exp = Math.max(0, Math.round(c.available * 100) / 100);
+  openSheet('Etsy mi je uplatio', `
+    <div class="note" style="margin:0 0 10px">Po mom računu Etsy ti sada može isplatiti oko <b style="color:var(--ink)">${eur2(exp)}</b> (sve narudžbe starije od ${ETSY_HOLD} dana, minus oglasi i naknade koje već znam).</div>
+    <div class="chips" id="pay-q" style="margin-bottom:12px"><button class="chip on" data-q="yes">✓ Da, taj iznos</button><button class="chip" data-q="no">Ne, drugi iznos</button></div>
+    <div class="field"><label>Koliko je stiglo na račun (€)</label><input id="pay-a" inputmode="decimal" value="${vIn(exp)}" ${exp ? 'readonly' : ''}></div>
+    <div class="field"><label>Datum</label><input id="pay-d" type="date" value="${todayStr()}"></div>
+    <div class="note" id="pay-diff" style="margin:0 0 12px"></div>
+    <button class="btn" id="pay-save">Spremi isplatu</button>`);
+  const a = document.getElementById('pay-a'), diffEl = document.getElementById('pay-diff');
+  const showDiff = () => { const v = numIn('pay-a'), d = Math.round((exp - v) * 100) / 100; diffEl.innerHTML = Math.abs(d) >= 0.01 ? (d > 0 ? `Razlika <b>${eur2(d)}</b> upisat će se kao oglasi/Etsy naknade koje Etsy nije prikazao u mojoj procjeni.` : `Stiglo je <b>${eur2(-d)}</b> više od procjene – upisat ću to kao ispravak.`) : ''; };
+  document.getElementById('pay-q').onclick = ev => { const b = ev.target.closest('[data-q]'); if (!b) return; document.querySelectorAll('#pay-q .chip').forEach(x => x.classList.toggle('on', x === b)); if (b.dataset.q === 'no') { a.readOnly = false; a.focus(); a.select(); } else { a.readOnly = !!exp; a.value = vIn(exp); } showDiff(); };
+  a.oninput = showDiff;
+  document.getElementById('pay-save').onclick = () => {
+    const v = numIn('pay-a'), d = document.getElementById('pay-d').value || todayStr(); if (!(v > 0)) return toast('Upiši iznos');
+    const diff = Math.round((exp - v) * 100) / 100;
+    if (Math.abs(diff) >= 0.01) e.deductions.push({ id: uid(), date: d, amount: diff, note: diff > 0 ? 'Etsy odbio kod isplate (oglasi, naknade)' : 'Ispravak kod isplate' });
+    e.payouts.push({ id: uid(), date: d, amount: v });
+    save(); closeSheet(); render(); toast(`🏦 Isplata ${eur2(v)} spremljena`);
+  };
+}
+function openEtsySyncSheet() {
+  const e = etsyInit(), c = etsyCash(e);
+  openSheet('Uskladi s Etsyjem', `<div class="note" style="margin:0 0 12px">Otvori Etsy → Payment account i prepiši iznos <b style="color:var(--ink)">Total</b>. Ja trenutno računam ${eur2(c.balance)}. Razlika su oglasi i naknade koje još nisam znala – upisat ću ih automatski.</div>
+    <div class="field"><label>Total na Etsyju (€) – minus upiši s minusom</label><input id="s-a" inputmode="decimal" placeholder="${vIn(Math.round(c.balance * 100) / 100)}"></div>
+    <div class="note" style="margin:0 0 12px">Ako ti je Etsy u međuvremenu nešto naplatio s kartice, prvo to dodaj ovdje:</div>
+    <div class="row2"><input id="s-c" inputmode="decimal" placeholder="naplata s kartice €"><input id="s-cd" type="date" value="${todayStr()}"></div>
+    <button class="btn" id="s-save" style="margin-top:12px">Uskladi</button>`);
+  document.getElementById('s-save').onclick = () => {
+    const cc = numIn('s-c'); if (cc > 0) e.card.push({ id: uid(), date: document.getElementById('s-cd').value || todayStr(), amount: cc });
+    const raw = parseAmount(document.getElementById('s-a').value);
+    if (isFinite(raw)) { const now = etsyCash(e).balance, diff = Math.round((now - raw) * 100) / 100; if (Math.abs(diff) >= 0.01) e.deductions.push({ id: uid(), date: todayStr(), amount: diff, note: diff > 0 ? 'Oglasi i Etsy naknade (usklađeno)' : 'Ispravak salda' }); }
+    e.updated = todayStr(); save(); closeSheet(); render(); toast('Usklađeno ✓');
+  };
+}
+function openEtsyDeductionSheet(d) {
+  const e = etsyInit();
+  openSheet('Etsy odbitak', `<div class="row2"><div class="field"><label>Datum</label><input id="dd-d" type="date" value="${d.date}"></div><div class="field"><label>Iznos (€)</label><input id="dd-a" inputmode="decimal" value="${vIn(d.amount)}"></div></div>
+    <div class="field"><label>Bilješka</label><input id="dd-n" value="${esc(d.note || '')}" autocomplete="off"></div>
+    <button class="btn" id="dd-save">Spremi</button><button class="btn danger" id="dd-del">Obriši</button>`);
+  document.getElementById('dd-save').onclick = () => { const a = parseAmount(document.getElementById('dd-a').value); if (!isFinite(a)) return toast('Upiši iznos'); Object.assign(d, { date: document.getElementById('dd-d').value || d.date, amount: a, note: document.getElementById('dd-n').value.trim() }); save(); closeSheet(); render(); };
+  document.getElementById('dd-del').onclick = () => { e.deductions = e.deductions.filter(x => x !== d); save(); closeSheet(); render(); };
+}
+function openEtsyProductSheet(p) {
+  const e = etsyInit(), it = p || { title: '', type: 'fizicki', price: '', ship: '', pf: '', note: '' };
+  let type = it.type;
+  openSheet(p ? 'Proizvod' : 'Novi proizvod', `
+    <div class="chips" id="pp-t" style="margin-bottom:12px"><button class="chip ${type !== 'digital' ? 'on' : ''}" data-t="fizicki">📦 Fizički</button><button class="chip ${type === 'digital' ? 'on' : ''}" data-t="digital">📲 Digitalni</button></div>
+    <div class="field"><label>Naziv</label><input id="pp-n" value="${esc(it.title)}" autocomplete="off"></div>
+    <div class="field"><label>Cijena na Etsyju (€)</label><input id="pp-p" inputmode="decimal" value="${vIn(it.price)}"></div>
+    <div class="row2" id="pp-fw" ${type === 'digital' ? 'style="display:none"' : ''}><div class="field"><label>Dostava kupcu (€)</label><input id="pp-s" inputmode="decimal" value="${vIn(it.ship)}"></div><div class="field"><label>Printify obično (€)</label><input id="pp-f" inputmode="decimal" value="${vIn(it.pf)}"></div></div>
+    <div class="field"><label>Bilješka</label><input id="pp-x" value="${esc(it.note || '')}" autocomplete="off"></div>
+    <button class="btn" id="pp-save">Spremi</button>${p ? '<button class="btn danger" id="pp-del">Obriši proizvod</button>' : ''}`);
+  document.getElementById('pp-t').onclick = ev => { const b = ev.target.closest('[data-t]'); if (!b) return; type = b.dataset.t; document.querySelectorAll('#pp-t .chip').forEach(x => x.classList.toggle('on', x === b)); document.getElementById('pp-fw').style.display = type === 'digital' ? 'none' : ''; };
+  document.getElementById('pp-save').onclick = () => {
+    const n = document.getElementById('pp-n').value.trim(); if (!n) return toast('Upiši naziv');
+    const d = { title: n, type, price: numIn('pp-p'), ship: type === 'digital' ? null : (numIn('pp-s') || null), pf: type === 'digital' ? null : (numIn('pp-f') || null), note: document.getElementById('pp-x').value.trim() };
+    if (p) Object.assign(p, d); else e.products.push({ id: uid(), ...d }); save(); closeSheet(); render();
+  };
+  if (p) document.getElementById('pp-del').onclick = () => { if (!confirm('Obrisati proizvod iz kataloga? Narudžbe ostaju.')) return; e.products = e.products.filter(x => x !== p); save(); closeSheet(); render(); };
 }
 function openEtsyExtraSheet(x) {
   const e = etsyInit(), it = x || { date: todayStr(), amount: '', label: '' };
@@ -1997,26 +2117,6 @@ function openEtsyExtraSheet(x) {
     <button class="btn" id="x-save">Spremi</button>${x ? '<button class="btn danger" id="x-del">Obriši</button>' : ''}`);
   document.getElementById('x-save').onclick = () => { const a = numIn('x-a'); if (!(a > 0)) return toast('Upiši iznos'); const d = { date: document.getElementById('x-d').value || todayStr(), amount: a, label: document.getElementById('x-l').value.trim() || 'Trošak' }; if (x) Object.assign(x, d); else e.extra.push({ id: uid(), ...d }); save(); closeSheet(); render(); };
   if (x) document.getElementById('x-del').onclick = () => { e.extra = e.extra.filter(y => y !== x); save(); closeSheet(); render(); };
-}
-function openEtsyCashSheet() {
-  const e = etsyInit();
-  const list = (arr, kind) => arr.length ? arr.slice().sort((a, b) => b.date.localeCompare(a.date)).map(p => `<div class="ec-li"><span>${shortDate(p.date)}</span><b>${eur2(p.amount)}</b><button data-rm="${kind}:${p.id}">✕</button></div>`).join('') : '<div class="note" style="margin:0">—</div>';
-  openSheet('Gdje je novac?', `
-    <div class="field"><label>Saldo na Etsyju (Payment account → Total)</label><div class="row2"><input id="b-a" inputmode="decimal" value="${vIn(e.balance.amount)}"><input id="b-d" type="date" value="${e.balance.date || todayStr()}"></div></div>
-    <button class="btn" id="b-save">Spremi saldo</button>
-    <div class="sec-head"><span class="section-title" style="font-size:20px">Isplate na račun</span></div>
-    ${list(e.payouts, 'p')}
-    <div class="row2" style="margin-top:8px"><input id="p-a" inputmode="decimal" placeholder="iznos €"><input id="p-d" type="date" value="${todayStr()}"></div>
-    <button class="btn ghost" id="p-add">+ Dodaj isplatu</button>
-    <div class="note" style="margin:6px 0 0">Kad dodaš isplatu, smanji i saldo na Etsyju za isti iznos.</div>
-    <div class="sec-head"><span class="section-title" style="font-size:20px">Etsy naplatio s kartice</span></div>
-    ${list(e.card, 'c')}
-    <div class="row2" style="margin-top:8px"><input id="c-a" inputmode="decimal" placeholder="iznos €"><input id="c-d" type="date" value="${todayStr()}"></div>
-    <button class="btn ghost" id="c-add">+ Dodaj naplatu</button>`);
-  document.getElementById('b-save').onclick = () => { const v = parseAmount(document.getElementById('b-a').value); e.balance = { amount: isFinite(v) ? v : 0, date: document.getElementById('b-d').value }; save(); closeSheet(); render(); toast('Saldo spremljen'); };
-  document.getElementById('p-add').onclick = () => { const a = numIn('p-a'); if (!(a > 0)) return toast('Upiši iznos'); e.payouts.push({ id: uid(), date: document.getElementById('p-d').value || todayStr(), amount: a }); save(); closeSheet(); render(); openEtsyCashSheet(); };
-  document.getElementById('c-add').onclick = () => { const a = numIn('c-a'); if (!(a > 0)) return toast('Upiši iznos'); e.card.push({ id: uid(), date: document.getElementById('c-d').value || todayStr(), amount: a }); save(); closeSheet(); render(); openEtsyCashSheet(); };
-  sheet.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const [k, id] = b.dataset.rm.split(':'); if (k === 'p') e.payouts = e.payouts.filter(x => x.id !== id); else e.card = e.card.filter(x => x.id !== id); save(); closeSheet(); render(); openEtsyCashSheet(); });
 }
 
 function renderFinance() {
