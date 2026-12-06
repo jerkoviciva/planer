@@ -411,6 +411,25 @@
 .fk-remind button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;background:none;border:0;color:inherit;text-align:left}
 .fk-remind button>span:first-child{font-size:20px}.fk-remind button>span:nth-child(2){flex:1;display:flex;flex-direction:column}.fk-remind i{font-style:normal;font-size:12px;color:var(--muted)}
 .fk-remind em{font-style:normal;font-family:'Space Mono',monospace;font-size:13px;font-weight:700}.fk-remind em.hot{color:var(--orange)}
+.etsy-card{display:block;width:100%;text-align:left;color:inherit;margin:14px 0 0;border-left:4px solid #F1641E}
+.etsy-card .kicker{color:#F1641E}.etsy-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.etsy-row i,.etsy-split i{display:block;font-style:normal;font-size:11px;color:var(--muted);letter-spacing:.04em}.etsy-row b{font-family:'Space Mono',monospace;font-size:15px}
+.etsy-card .go{display:block;margin-top:8px;font-size:12px;font-weight:700;color:var(--blue)}
+.neg{color:#d33}.pos{color:var(--green)}
+.etsy-hero .kicker{color:#F1641E}.etsy-big{font-family:'Bodoni Moda',serif;font-size:48px;line-height:1;margin:8px 0 4px}.etsy-hero .lbl{color:var(--muted);font-size:13px}
+.etsy-split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 8px}.etsy-split b{font-family:'Space Mono',monospace;font-size:18px}
+.etsy-bd div{display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}.etsy-bd b{font-family:'Space Mono',monospace;font-size:13px}
+.etsy-ins{margin-top:12px;background:rgba(241,100,30,.07);border-color:rgba(241,100,30,.3)}.etsy-ins p{margin:4px 0;font-size:14px;line-height:1.5}
+.etsy-m{display:block;width:100%;padding:12px 14px;background:none;border:0;border-top:1px solid var(--line);text-align:left;color:inherit}.etsy-m:first-child{border-top:0}
+.etsy-mh{display:flex;justify-content:space-between;align-items:baseline}.etsy-mh b{font-size:15px;text-transform:capitalize}.etsy-mh em{font-style:normal;font-size:10px;color:var(--orange);text-transform:none;margin-left:4px}
+.etsy-mh span{font-family:'Space Mono',monospace;font-weight:700;font-size:14px}
+.etsy-bars{margin:8px 0 6px;display:grid;gap:3px}.etsy-bars div{height:6px;background:var(--line)}.eb{display:block;height:100%}
+.etsy-ms{font-size:11px;color:var(--muted)}
+.etsy-li{display:flex;gap:10px;width:100%;padding:11px 14px;background:none;border:0;border-top:1px solid var(--line);text-align:left;color:inherit;font-size:14px}.etsy-li:first-child{border-top:0}
+.etsy-li span:first-child{width:90px;color:var(--muted);font-size:12px;font-family:'Space Mono',monospace}.etsy-li span:nth-child(2){flex:1}.etsy-li b{font-family:'Space Mono',monospace;font-size:13px}
+.mood-h{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:4px 0 8px;font-family:'Space Mono',monospace}
+.mood-grid+.mood-h{margin-top:2px}
+.fr-week i[data-rd]{cursor:pointer}.fr-week i.td{border-color:var(--ink)}
 .f-read{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;margin-top:12px}
 .f-read>span:first-child{font-size:24px}.f-read>span:nth-child(2){flex:1;display:flex;flex-direction:column}.f-read b{font-size:16px}.f-read i{font-style:normal;font-size:12px;color:var(--muted)}
 .fr-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line,rgba(0,0,0,.08))}
@@ -741,7 +760,7 @@ backBtn.innerHTML = icon('chevron-left');
 fab.innerHTML = icon('plus', 28, 2);
 tabsEl.innerHTML = TABS.map(t => `<button data-tab="${t.id}">${icon(t.ico, 22)}${t.name}</button>`).join('');
 
-function go(tab) { ui.cashflow = false; ui.rosary = null; ui.tab = tab; ui.subject = null; ui.project = null; ui.course = null; window.scrollTo(0, 0); render(); }
+function go(tab) { ui.cashflow = false; ui.etsy = false; ui.rosary = null; ui.tab = tab; ui.subject = null; ui.project = null; ui.course = null; window.scrollTo(0, 0); render(); }
 
 function setHeader(title, sub, { back = false, btn = null, big = false } = {}) {
   titleEl.textContent = title; subEl.textContent = sub;
@@ -1132,15 +1151,22 @@ const REFLECT = [
   ['Zazovi – on odgovara.', 'Što danas želiš reći Bogu?'],
 ];
 const MOODS = [
-  { id: 'zabrinuta', label: '😟 Zabrinuta', refs: ['1 Petrova 5,7', 'Filipljanima 4,6', 'Matej 6,34', 'Izaija 41,10', 'Psalam 46,11'] },
-  { id: 'umorna', label: '😮‍💨 Umorna', refs: ['Matej 11,28', 'Izaija 40,31', 'Galaćanima 6,9', '2 Korinćanima 12,9', 'Psalam 23,1'] },
-  { id: 'tuzna', label: '😢 Tužna', refs: ['Psalam 34,19', 'Psalam 147,3', 'Otkrivenje 21,4', 'Tužaljke 3,22-23', 'Izaija 54,10'] },
-  { id: 'uplasena', label: '😨 Uplašena', refs: ['Jošua 1,9', 'Psalam 27,1', '2 Timoteju 1,7', 'Izaija 43,1', '1 Ivanova 4,18'] },
-  { id: 'usamljena', label: '🫂 Usamljena', refs: ['Matej 28,20', 'Izaija 43,2', 'Sefanija 3,17', 'Rimljanima 8,39', 'Jakovljeva 4,8'] },
-  { id: 'bezmot', label: '🫠 Bez motivacije', refs: ['Kološanima 3,23', 'Filipljanima 4,13', 'Filipljanima 1,6', 'Nehemija 8,10', 'Psalam 118,24'] },
-  { id: 'nesigurna', label: '🤔 Ne znam što dalje', refs: ['Mudre izreke 3,5', 'Mudre izreke 16,9', 'Psalam 119,105', 'Jakovljeva 1,5', 'Jeremija 29,11'] },
-  { id: 'ljuta', label: '😤 Ljuta', refs: ['Efežanima 4,32', 'Rimljanima 12,21', '1 Korinćanima 13,4', 'Izlazak 14,14', 'Mudre izreke 4,23'] },
-  { id: 'zahvalna', label: '🙏 Zahvalna', refs: ['1 Solunjanima 5,16-18', 'Psalam 96,1', 'Psalam 34,9', 'Filipljanima 4,4', 'Psalam 139,14'] },
+  { id: 'sretna', g: 'dobro', label: '😊 Sretna', refs: ['Psalam 118,24', 'Filipljanima 4,4', 'Nehemija 8,10', 'Rimljanima 15,13', 'Psalam 96,1'] },
+  { id: 'zaljubljena', g: 'dobro', label: '🥰 Zaljubljena', refs: ['1 Korinćanima 13,4', '1 Korinćanima 13,13', 'Kološanima 3,14', '1 Ivanova 4,19', 'Ruta 1,16'] },
+  { id: 'mirna', g: 'dobro', label: '🕊️ Mirna', refs: ['Ivan 14,27', 'Filipljanima 4,7', 'Psalam 23,1', 'Psalam 46,11', 'Psalam 121,8'] },
+  { id: 'motivirana', g: 'dobro', label: '💪 Motivirana', refs: ['Filipljanima 4,13', 'Kološanima 3,23', 'Mudre izreke 16,3', 'Izaija 40,31', 'Mudre izreke 31,25'] },
+  { id: 'uzbudena', g: 'dobro', label: '✨ Uzbuđena', refs: ['Izaija 43,19', '2 Korinćanima 5,17', 'Otkrivenje 21,5', 'Propovjednik 3,1', 'Jeremija 29,11'] },
+  { id: 'nada', g: 'dobro', label: '🌅 Puna nade', refs: ['Rimljanima 15,13', 'Hebrejima 11,1', 'Jeremija 17,7-8', 'Rimljanima 12,12', 'Psalam 119,114'] },
+  { id: 'zadovoljna', g: 'dobro', label: '🌸 Zadovoljna sobom', refs: ['Psalam 139,14', 'Jeremija 1,5', 'Filipljanima 1,6', '1 Samuelova 16,7', 'Efežanima 2,8'] },
+  { id: 'zahvalna', g: 'dobro', label: '🙏 Zahvalna', refs: ['1 Solunjanima 5,16-18', 'Psalam 96,1', 'Psalam 34,9', 'Filipljanima 4,4', 'Psalam 139,14'] },
+  { id: 'zabrinuta', g: 'teze', label: '😟 Zabrinuta', refs: ['1 Petrova 5,7', 'Filipljanima 4,6', 'Matej 6,34', 'Izaija 41,10', 'Psalam 46,11'] },
+  { id: 'umorna', g: 'teze', label: '😮‍💨 Umorna', refs: ['Matej 11,28', 'Izaija 40,31', 'Galaćanima 6,9', '2 Korinćanima 12,9', 'Psalam 23,1'] },
+  { id: 'tuzna', g: 'teze', label: '😢 Tužna', refs: ['Psalam 34,19', 'Psalam 147,3', 'Otkrivenje 21,4', 'Tužaljke 3,22-23', 'Izaija 54,10'] },
+  { id: 'uplasena', g: 'teze', label: '😨 Uplašena', refs: ['Jošua 1,9', 'Psalam 27,1', '2 Timoteju 1,7', 'Izaija 43,1', '1 Ivanova 4,18'] },
+  { id: 'usamljena', g: 'teze', label: '🫂 Usamljena', refs: ['Matej 28,20', 'Izaija 43,2', 'Sefanija 3,17', 'Rimljanima 8,39', 'Jakovljeva 4,8'] },
+  { id: 'bezmot', g: 'teze', label: '🫠 Bez motivacije', refs: ['Kološanima 3,23', 'Filipljanima 4,13', 'Filipljanima 1,6', 'Nehemija 8,10', 'Psalam 118,24'] },
+  { id: 'nesigurna', g: 'teze', label: '🤔 Ne znam što dalje', refs: ['Mudre izreke 3,5', 'Mudre izreke 16,9', 'Psalam 119,105', 'Jakovljeva 1,5', 'Jeremija 29,11'] },
+  { id: 'ljuta', g: 'teze', label: '😤 Ljuta', refs: ['Efežanima 4,32', 'Rimljanima 12,21', '1 Korinćanima 13,4', 'Izlazak 14,14', 'Mudre izreke 4,23'] },
 ];
 const verseByRef = r => { const i = VERSES.findIndex(v => v[1] === r); return i >= 0 ? { i, text: VERSES[i][0], ref: r } : null; };
 
@@ -1192,7 +1218,8 @@ function liturgyLine() {
 }
 function openMoodSheet() {
   openSheet('Kako si danas?', `
-    <div class="mood-grid">${MOODS.map(m => `<button class="chip" data-mood="${m.id}">${m.label}</button>`).join('')}</div>
+    <div class="mood-h">Dobro mi je</div><div class="mood-grid">${MOODS.filter(m => m.g === 'dobro').map(m => `<button class="chip" data-mood="${m.id}">${m.label}</button>`).join('')}</div>
+    <div class="mood-h">Teže mi je</div><div class="mood-grid">${MOODS.filter(m => m.g === 'teze').map(m => `<button class="chip" data-mood="${m.id}">${m.label}</button>`).join('')}</div>
     <div id="moodOut"></div>`);
   sheet.querySelectorAll('[data-mood]').forEach(b => b.onclick = () => {
     const m = MOODS.find(x => x.id === b.dataset.mood);
@@ -1803,8 +1830,138 @@ function orderedDebts() {
   return state.settings.debtStrategy === 'avalanche' ? list.sort((a, b) => (b.rate || 0) - (a.rate || 0) || a.balance - b.balance) : list.sort((a, b) => a.balance - b.balance);
 }
 
+/* ===================== ETSY SHOP ===================== */
+const ETSY_SEED = {
+  opened: '2026-10',
+  months: {
+    '2026-10': { sales: 0, fees: 7.94, ads: 0.12, orders: 0 },
+    '2026-11': { sales: 42.99, fees: 16.08, ads: 32.23, orders: 1 },
+    '2026-12': { sales: 84.18, fees: 14.40, ads: 5.38, orders: 2, live: true }
+  },
+  printify: [
+    { id: 'pf1', date: '2026-11-29', usd: 19.36, eur: 16.84, approx: true, note: 'Narudžba #29371585.1' },
+    { id: 'pf2', date: '2026-12-05', usd: 34.96, eur: 30.42, approx: true, note: 'Narudžba #29371585.2' },
+    { id: 'pf3', date: '2026-12-06', usd: 19.36, eur: 16.84, approx: true, note: 'Narudžba #29371585.3' }
+  ],
+  extra: []
+};
+function etsyInit() {
+  if (!state.etsy) { state.etsy = JSON.parse(JSON.stringify(ETSY_SEED)); state.etsy.updated = '2026-12-06'; save(); }
+  const e = state.etsy; e.months ||= {}; e.printify ||= []; e.extra ||= []; return e;
+}
+const ymOf = d => d.slice(0, 7);
+const MON_HR = ['siječanj', 'veljača', 'ožujak', 'travanj', 'svibanj', 'lipanj', 'srpanj', 'kolovoz', 'rujan', 'listopad', 'studeni', 'prosinac'];
+const ymName = ym => { const [y, m] = ym.split('-').map(Number); return `${MON_HR[m - 1]} ${y}.`; };
+function etsyMonthList(e) {
+  const keys = new Set(Object.keys(e.months)); e.printify.forEach(p => keys.add(ymOf(p.date))); e.extra.forEach(x => keys.add(ymOf(x.date)));
+  const cur = todayStr().slice(0, 7); keys.add(cur);
+  let ks = [...keys].filter(k => k >= (e.opened || '2000-01')).sort();
+  // popuni rupe
+  if (ks.length) { const out = []; let [y, m] = ks[0].split('-').map(Number); const last = ks[ks.length - 1]; while (true) { const k = `${y}-${String(m).padStart(2, '0')}`; out.push(k); if (k >= last) break; m++; if (m > 12) { m = 1; y++; } } ks = out; }
+  return ks.map(k => { const r = e.months[k] || { sales: 0, fees: 0, ads: 0, orders: 0 };
+    const pf = e.printify.filter(p => ymOf(p.date) === k).reduce((a, p) => a + (+p.eur || 0), 0);
+    const ex = e.extra.filter(x => ymOf(x.date) === k).reduce((a, x) => a + (+x.amount || 0), 0);
+    const cost = (+r.fees || 0) + (+r.ads || 0) + pf + ex;
+    return { k, r, sales: +r.sales || 0, fees: +r.fees || 0, ads: +r.ads || 0, pf, ex, cost, profit: (+r.sales || 0) - cost, orders: +r.orders || e.printify.filter(p => ymOf(p.date) === k).length }; });
+}
+function etsyTotals(rows) { const t = { sales: 0, fees: 0, ads: 0, pf: 0, ex: 0, cost: 0, profit: 0, orders: 0 }; rows.forEach(r => { for (const k in t) t[k] += r[k]; }); return t; }
+function etsyCardHtml() {
+  const e = etsyInit(), rows = etsyMonthList(e), t = etsyTotals(rows);
+  return `<button class="card etsy-card" id="etsyOpen">
+    <div class="kicker">🛍️ Etsy shop · od otvaranja</div>
+    <div class="etsy-row"><div><i>Prodaja</i><b>${eur2(t.sales)}</b></div><div><i>Troškovi</i><b>${eur2(t.cost)}</b></div><div><i>Profit</i><b class="${t.profit < 0 ? 'neg' : 'pos'}">${t.profit < 0 ? '−' : '+'}${eur2(Math.abs(t.profit))}</b></div></div>
+    <span class="go">Detaljno ↗</span></button>`;
+}
+function renderEtsy() {
+  const e = etsyInit(), rows = etsyMonthList(e), t = etsyTotals(rows);
+  setHeader('Etsy shop', 'Profit & troškovi', { back: true });
+  const perOrder = t.orders ? (t.sales - t.fees - t.pf) / t.orders : null;
+  const adsShare = t.sales ? Math.round(t.ads / t.sales * 100) : null;
+  const curK = todayStr().slice(0, 7), cur = rows.find(r => r.k === curK);
+  const bar = (v, max, c) => `<span class="eb" style="width:${max ? Math.min(100, v / max * 100) : 0}%;background:${c}"></span>`;
+  const maxV = Math.max(1, ...rows.map(r => Math.max(r.sales, r.cost)));
+  const insights = [];
+  if (perOrder != null) insights.push(`Jedna prodaja ti nakon Etsy naknada i Printifyja ostavi oko <b>${eur2(perOrder)}</b> – prije oglasa.`);
+  if (adsShare != null && adsShare > 20) insights.push(`Oglasi su pojeli <b>${adsShare} %</b> prodaje. Da se oglasi isplate, <b>svakih ${perOrder ? eur2(perOrder) : '–'} potrošenih na Etsy Ads mora donijeti barem jednu prodaju</b> – inače oglas pojede cijelu zaradu od narudžbe.`);
+  if (cur && cur.ads > 0 && perOrder) insights.push(`Ovaj mjesec oglasi zasad koštaju ${eur2(cur.ads)} – za pokriti ih treba barem <b>${Math.ceil(cur.ads / perOrder)}</b> ${plural(Math.ceil(cur.ads / perOrder), 'prodaja', 'prodaje', 'prodaja')}.`);
+  view.innerHTML = `
+    <div class="card etsy-hero">
+      <div class="kicker">Od otvaranja (${ymName(e.opened || rows[0].k)})</div>
+      <div class="etsy-big ${t.profit < 0 ? 'neg' : 'pos'}">${t.profit < 0 ? '−' : '+'}${eur2(Math.abs(t.profit))}</div>
+      <div class="lbl">${t.profit < 0 ? 'zasad si u minusu' : 'čisti profit'} · ${t.orders} ${plural(t.orders, 'narudžba', 'narudžbe', 'narudžbi')}</div>
+      <div class="etsy-split">
+        <div><i>Dobila (prodaja)</i><b>${eur2(t.sales)}</b></div>
+        <div><i>Dala (svi troškovi)</i><b>${eur2(t.cost)}</b></div>
+      </div>
+      <div class="etsy-bd">
+        <div><span>Etsy naknade</span><b>${eur2(t.fees)}</b></div>
+        <div><span>Marketing (Etsy Ads)</span><b>${eur2(t.ads)}</b></div>
+        <div><span>Printify (izrada + dostava)</span><b>${eur2(t.pf)}</b></div>
+        ${t.ex ? `<div><span>Ostalo (izvan Etsyja)</span><b>${eur2(t.ex)}</b></div>` : ''}
+      </div>
+    </div>
+    ${insights.length ? `<div class="card etsy-ins">${insights.map(x => `<p>💡 ${x}</p>`).join('')}</div>` : ''}
+    <div class="sec-head"><span class="section-title">Po mjesecima</span></div>
+    <div class="card tight">${rows.slice().reverse().map(r => `<button class="etsy-m" data-ym="${r.k}">
+      <div class="etsy-mh"><b>${ymName(r.k)}${(e.months[r.k] || {}).live || r.k === curK ? ' <em>u tijeku</em>' : ''}</b><span class="${r.profit < 0 ? 'neg' : 'pos'}">${r.profit < 0 ? '−' : '+'}${eur2(Math.abs(r.profit))}</span></div>
+      <div class="etsy-bars"><div>${bar(r.sales, maxV, 'var(--green)')}</div><div>${bar(r.cost, maxV, 'var(--orange)')}</div></div>
+      <div class="etsy-ms">prodaja ${eur2(r.sales)} · naknade ${eur2(r.fees)} · oglasi ${eur2(r.ads)} · Printify ${eur2(r.pf)}${r.ex ? ' · ostalo ' + eur2(r.ex) : ''}</div></button>`).join('')}</div>
+    <div class="sec-head"><span class="section-title">Printify narudžbe</span><button class="link-btn" id="pfAdd">+ Dodaj</button></div>
+    <div class="card tight">${e.printify.slice().sort((a, b) => b.date.localeCompare(a.date)).map(p => `<button class="etsy-li" data-pf="${p.id}"><span>${shortDate(p.date)}</span><span>${esc(p.note || 'Narudžba')}</span><b>${p.approx ? '≈' : ''}${eur2(p.eur)}</b></button>`).join('') || '<div class="empty">Nema narudžbi.</div>'}</div>
+    <div class="note" style="margin:6px 0 0">≈ = preračunato iz dolara (Printify naplaćuje u USD). Tapni i upiši točan iznos u eurima s izvoda kartice.</div>
+    <div class="sec-head"><span class="section-title">Ostali troškovi</span><button class="link-btn" id="exAdd">+ Dodaj</button></div>
+    <div class="card tight">${e.extra.length ? e.extra.slice().sort((a, b) => b.date.localeCompare(a.date)).map(x => `<button class="etsy-li" data-ex="${x.id}"><span>${shortDate(x.date)}</span><span>${esc(x.label)}</span><b>${eur2(x.amount)}</b></button>`).join('') : '<div class="empty">Canva, mockupi, uzorci, Pinterest oglasi… sve što plaćaš izvan Etsyja.</div>'}</div>
+    ${etsyBudgetHint()}
+    <div class="note" style="margin:14px 0 0">Etsy brojke prepisuju se iz Etsy → Payment account → Monthly statements. Zadnje ažurirano: ${e.updated ? shortDate(e.updated) : '–'}. Tapni mjesec da ih ispraviš.</div>`;
+  view.querySelectorAll('[data-ym]').forEach(b => b.onclick = () => openEtsyMonthSheet(b.dataset.ym));
+  view.querySelectorAll('[data-pf]').forEach(b => b.onclick = () => openEtsyCostSheet('printify', e.printify.find(p => p.id === b.dataset.pf)));
+  view.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => openEtsyCostSheet('extra', e.extra.find(x => x.id === b.dataset.ex)));
+  document.getElementById('pfAdd').onclick = () => openEtsyCostSheet('printify');
+  document.getElementById('exAdd').onclick = () => openEtsyCostSheet('extra');
+}
+function etsyBudgetHint() {
+  const e = etsyInit();
+  const tx = (state.tx || []).filter(t => t.type === 'out' && /printify|etsy/i.test(t.note || '') && t.date >= (e.opened || '2000') + '-01');
+  if (!tx.length) return '';
+  const sum = tx.reduce((a, t) => a + t.amount, 0);
+  return `<div class="note" style="margin:10px 0 0">U budžetu imaš ${tx.length} ${plural(tx.length, 'trošak', 'troška', 'troškova')} s „Printify/Etsy” u bilješci, ukupno ${eur2(sum)}. Usporedi s Printify narudžbama gore pa ispravi iznose ako se razlikuju.</div>`;
+}
+function openEtsyMonthSheet(k) {
+  const e = etsyInit(), r = e.months[k] || { sales: 0, fees: 0, ads: 0, orders: 0 };
+  const v = n => n ? String(n).replace('.', ',') : '';
+  openSheet(ymName(k), `<div class="note" style="margin:0 0 12px">Prepiši iz Etsy → Payment account → Monthly statements → ${ymName(k)}. Naknade i marketing upiši kao pozitivne brojeve.</div>
+    <div class="row2"><div class="field"><label>Sales (prodaja)</label><input id="m-s" inputmode="decimal" value="${v(r.sales)}"></div><div class="field"><label>Fees (naknade)</label><input id="m-f" inputmode="decimal" value="${v(r.fees)}"></div></div>
+    <div class="row2"><div class="field"><label>Marketing</label><input id="m-a" inputmode="decimal" value="${v(r.ads)}"></div><div class="field"><label>Broj narudžbi</label><input id="m-o" inputmode="numeric" value="${r.orders || ''}"></div></div>
+    <label class="fk-ix" style="margin:0 0 14px"><input type="checkbox" id="m-l" ${r.live ? 'checked' : ''}> mjesec još traje (brojke će se mijenjati)</label>
+    <button class="btn" id="m-save">Spremi</button>`);
+  document.getElementById('m-save').onclick = () => {
+    const n = id => { const x = parseAmount(document.getElementById(id).value); return isFinite(x) ? Math.abs(x) : 0; };
+    e.months[k] = { sales: n('m-s'), fees: n('m-f'), ads: n('m-a'), orders: parseInt(document.getElementById('m-o').value, 10) || 0, live: document.getElementById('m-l').checked };
+    e.updated = todayStr(); save(); closeSheet(); render(); toast('Spremljeno');
+  };
+}
+function openEtsyCostSheet(kind, item) {
+  const e = etsyInit(), isPf = kind === 'printify', it = item || { date: todayStr(), eur: '', amount: '', note: '', label: '' };
+  openSheet(item ? 'Uredi trošak' : isPf ? 'Nova Printify narudžba' : 'Novi trošak', `
+    <div class="row2"><div class="field"><label>Datum</label><input id="c-d" type="date" value="${it.date}"></div><div class="field"><label>Iznos (€)</label><input id="c-a" inputmode="decimal" value="${(isPf ? it.eur : it.amount) ? String(isPf ? it.eur : it.amount).replace('.', ',') : ''}" placeholder="0,00"></div></div>
+    ${isPf ? `<div class="field"><label>Iznos u USD (neobavezno)</label><input id="c-u" inputmode="decimal" value="${it.usd ? String(it.usd).replace('.', ',') : ''}" placeholder="npr. 19,36"></div>` : ''}
+    <div class="field"><label>${isPf ? 'Bilješka' : 'Što je to?'}</label><input id="c-n" value="${esc(isPf ? it.note || '' : it.label || '')}" placeholder="${isPf ? 'npr. kalendar, narudžba #…' : 'npr. Canva Pro, uzorak, Pinterest oglas'}" autocomplete="off"></div>
+    <button class="btn" id="c-save">Spremi</button>${item ? '<button class="btn danger" id="c-del">Obriši</button>' : ''}`);
+  if (isPf) document.getElementById('c-u').oninput = () => { const a = document.getElementById('c-a'), u = parseAmount(document.getElementById('c-u').value); if (!a.dataset.touched && u > 0) a.value = (u * 0.87).toFixed(2).replace('.', ','); };
+  document.getElementById('c-a').oninput = ev => { ev.target.dataset.touched = '1'; };
+  document.getElementById('c-save').onclick = () => {
+    const a = parseAmount(document.getElementById('c-a').value), d = document.getElementById('c-d').value, n = document.getElementById('c-n').value.trim();
+    if (!(a > 0)) return toast('Upiši iznos'); if (!d) return toast('Odaberi datum');
+    if (isPf) { const u = parseAmount((document.getElementById('c-u') || {}).value || ''); const data = { date: d, eur: a, usd: u > 0 ? u : null, note: n, approx: !document.getElementById('c-a').dataset.touched && u > 0 && !item ? true : (item && !document.getElementById('c-a').dataset.touched ? item.approx : false) }; if (item) Object.assign(item, data); else e.printify.push({ id: uid(), ...data }); }
+    else { const data = { date: d, amount: a, label: n || 'Trošak' }; if (item) Object.assign(item, data); else e.extra.push({ id: uid(), ...data }); }
+    save(); closeSheet(); render(); toast('Spremljeno');
+  };
+  if (item) document.getElementById('c-del').onclick = () => { if (isPf) e.printify = e.printify.filter(x => x !== item); else e.extra = e.extra.filter(x => x !== item); save(); closeSheet(); render(); };
+}
+
 function renderFinance() {
   if (ui.cashflow) return renderCashflow();
+  if (ui.etsy) return renderEtsy();
   setHeader('Financije', 'The money dept.', { btn: { ico: ui.reveal ? 'eye-off' : 'eye', label: 'Prikaži iznose', onclick: toggleReveal } });
   const tek = accById('tekuci'), sted = accById('stedni');
   const bTek = accBalance('tekuci'), bSted = accBalance('stedni');
@@ -1846,7 +2003,7 @@ function renderFinance() {
     ${[['pregled', 'Pregled'], ['plan', 'Plan'], ['dugovi', 'Dugovi'], ['stednja', 'Štednja']].map(([k, n]) => `<button data-s="${k}" class="${seg === k ? 'on' : ''}">${n}</button>`).join('')}
   </div>`;
 
-  if (seg === 'pregled') html += finOverview();
+  if (seg === 'pregled') html += etsyCardHtml() + finOverview();
   else if (seg === 'plan') html += finPlan(bTek, tek);
   else if (seg === 'dugovi') html += finDebts(bTek, tek);
   else html += finSavings(bSted);
@@ -1866,6 +2023,7 @@ function renderFinance() {
   };
   bindPlanRows();
   const cfo = document.getElementById('cfOpen'); if (cfo) cfo.onclick = () => { ui.cashflow = true; window.scrollTo(0, 0); render(); };
+  const eo = document.getElementById('etsyOpen'); if (eo) eo.onclick = () => { ui.etsy = true; window.scrollTo(0, 0); render(); };
   view.querySelectorAll('[data-tx]').forEach(el => el.onclick = () => { const t = state.tx.find(x => x.id === el.dataset.tx); if (t) openTxSheet(t); });
   const q = id => document.getElementById(id);
   if (q('prevB')) q('prevB').onclick = () => shiftBud(-1);
@@ -2084,8 +2242,8 @@ function renderFaith() {
       <a class="card f-read" href="https://www.google.com/search?q=${encodeURIComponent(q)}" target="_blank" rel="noopener"><span>📖</span><span><b>Misna čitanja za danas</b><i>${d.getDate()}. ${MONTHS_GEN[d.getMonth()]} · otvara pretragu</i></span><span>↗</span></a>
       <div class="sec-head"><span class="section-title">Molitveni ritam</span></div>
       <div class="card f-rhythm">
-        <div class="note" style="margin:0 0 10px">Bez osjećaja krivnje – samo da vidiš svoj ritam. Tapni kad obaviš.</div>
-        ${RHYTHM.map(([k, e, n]) => `<div class="fr-row"><button class="fr-today ${(f.rhythm[t] || {})[k] ? 'on' : ''}" data-rh="${k}">${e} ${n}</button><span class="fr-week">${days.map(dd => `<i class="${(f.rhythm[dd] || {})[k] ? 'on' : ''}" title="${dd}">${DN[parseYmd(dd).getDay()]}</i>`).join('')}</span></div>`).join('')}
+        <div class="note" style="margin:0 0 10px">Bez osjećaja krivnje – samo da vidiš svoj ritam. Tapni kad obaviš. Zaboravila jučer (ili molila iza ponoći)? Tapni slovo tog dana desno.</div>
+        ${RHYTHM.map(([k, e, n]) => `<div class="fr-row"><button class="fr-today ${(f.rhythm[t] || {})[k] ? 'on' : ''}" data-rh="${k}">${e} ${n}</button><span class="fr-week">${days.map(dd => `<i class="${(f.rhythm[dd] || {})[k] ? 'on' : ''} ${dd === t ? 'td' : ''}" data-rd="${dd}" data-rk="${k}" title="${dd}">${DN[parseYmd(dd).getDay()]}</i>`).join('')}</span></div>`).join('')}
       </div>
       <div class="sec-head"><span class="section-title">Zahvalnost</span></div>
       <div class="card">
@@ -2118,6 +2276,7 @@ function renderFaith() {
   if (seg === 'danas') {
     bindVerse();
     view.querySelectorAll('[data-rh]').forEach(b => b.onclick = () => { const r = (f.rhythm[t] ||= {}); r[b.dataset.rh] = !r[b.dataset.rh]; save(); render(); });
+    view.querySelectorAll('[data-rd]').forEach(b => b.onclick = () => { const d = b.dataset.rd, k = b.dataset.rk, r = (f.rhythm[d] ||= {}); r[k] = !r[k]; save(); render(); if (d !== t) toast(r[k] ? `✓ ${shortDate(d)} označeno` : `${shortDate(d)} – oznaka maknuta`); });
     view.querySelectorAll('[data-g]').forEach(inp => {
       const store = () => { const a = (f.gratitude[t] ||= ['', '', '']); a[+inp.dataset.g] = inp.value.trim(); save(); };
       inp.onchange = store; inp.onblur = store;
@@ -4046,6 +4205,7 @@ backBtn.onclick = () => {
   else if (ui.course) ui.course = null;
   else if (ui.project) ui.project = null;
   else if (ui.cashflow) ui.cashflow = false;
+  else if (ui.etsy) ui.etsy = false;
   else if (ui.rosary) ui.rosary = null;
   else if (ui.tab === 'postavke' || ui.tab === 'moments' || ui.tab === 'liste' || ui.tab === 'vjera') ui.tab = 'home';
   window.scrollTo(0, 0); render();
@@ -4053,7 +4213,8 @@ backBtn.onclick = () => {
 fab.onclick = () => {
   if (ui.tab === 'kalendar') openEventSheet();
   else if (ui.tab === 'financije') {
-    if (ui.cashflow || ui.finSeg === 'plan') openPlanSheet();
+    if (ui.etsy) openEtsyCostSheet('printify');
+    else if (ui.cashflow || ui.finSeg === 'plan') openPlanSheet();
     else if (ui.finSeg === 'dugovi') openDebtSheet();
     else if (ui.finSeg === 'stednja') openGoalSheet();
     else openTxSheet();
